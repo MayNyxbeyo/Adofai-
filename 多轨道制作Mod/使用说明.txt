@@ -5,12 +5,22 @@
 安装
 
 1. 在 UnityModManager 中选择 A Dance of Fire and Ice。
-2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_0.5.11.zip 拖入管理器安装。
+2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_0.5.12.zip 拖入管理器安装。
 3. 启动游戏，打开关卡编辑器，点击左侧标签栏最下方的齿轮，或按 F8 显示、收起内嵌制作面板。
 
 UMM 设置界面中也可以切换制作面板的显示状态。压缩包内包含本 Mod 的 DLL 和 Info.json。
 
 齿轮页使用左侧原生属性栏。切换游戏属性页时，齿轮页会收起。再次点击齿轮或按 F8 可返回。制作时删砖或清空选区后，已打开的制作页继续显示。
+
+0.5.12 更新（副轨星球与起点宝石跟随制作路线上的整段移动）
+
+- 修复：在制作路线（副轨）上放覆盖全部路线砖的 MoveTrack（或带动画的 PositionTrack）时，副轨地板会正常移动，但副轨上的 2 颗星球和起点宝石留在原地。
+  现在这类「整段位置移动」会把同样的位移曲线（触发时间、时长、缓速、位置偏移）按时间叠加到星球事件上，并给起点宝石生成对应的 MoveDecorations；
+  星球原有的公转 / 展开 / 收尾动画照常叠加。
+- MoveTrack 的 positionOffset 只填了一个轴（例如 [-48, null]）时，null 按 0 处理；星球与宝石跟随相同的 X/Y 偏移。
+- 只作用于部分路线砖的 MoveTrack / PositionTrack 仍只移动那部分地板，星球与宝石不会跟随这部分位移（生成结果里会提示）；
+  MoveTrack / PositionTrack 的旋转与缩放也只作用于地板，不作用于星球 / 宝石。
+- 验证：离线 test-draft-events 新增「整段 MoveTrack → 星球逐事件按 OutCubic 曲线叠加 + 起点宝石 MoveDecorations + 可逆」断言；run-checks 8 项 PASS。
 
 0.5.11 更新（整组事件队列式无上限 + 原生缓速下拉 35 项 + 制作路线副轨事件换算 + 方案2 主轨透明度修复）
 
