@@ -249,4 +249,4 @@ UMM 设置界面中也可以切换制作面板的显示状态。压缩包内包�
 
     .\build.ps1 -GameDirectory 'E:\steam\steamapps\common\A Dance of Fire and Ice' -Compiler 'E:\Mono\bin\csc.bat'
 
-输出为 MayNyxbeyo.MultiTrack.dll。齿轮和赞赏图从源码的 assets 目录编译进 DLL。发布包包含 DLL、Info.json 和使用说明，游戏及 Mod 管理器提供运行时依赖。
+输出为 MayNyxbeyo.MultiTrack.dll。齿轮从源码的 assets 目录编译进 DLL。发布包包含 DLL、Info.json 和使用说明，游戏及 Mod 管理器提供运行时依赖。
