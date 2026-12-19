@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Third-party components (pywebview, pythonnet, WebView2, UPX, etc.) are
-distributed under their own licenses; see 第三方组件许可.txt and
-tools/UPX_LICENSE.txt. The MIT license above applies to this project's own
-code only.
