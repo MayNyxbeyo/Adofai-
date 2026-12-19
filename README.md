@@ -34,9 +34,9 @@
 
 更详细的说明（清理预设、判定与血量、导出格式、常见问题）见源码 zip 内的 `使用与打包说明.md`。
 
-## 附带：多轨道制作 Mod
+## 附带：多轨道制作工具（Mod）
 
-仓库同时附带多轨道制作 Mod 的当前版本（1.0）安装包与说明，在 `多轨道制作Mod/` 文件夹里：
+仓库同时附带多轨道制作工具（Mod）的当前版本（1.0）安装包与说明，在 `多轨道制作Mod/` 文件夹里：
 
 - [MayNyxbeyo.MultiTrack_1.0.zip](多轨道制作Mod/MayNyxbeyo.MultiTrack_1.0.zip)（安装包）
 - 使用与更新说明见 [使用说明.txt](多轨道制作Mod/使用说明.txt)、[更新日志.txt](多轨道制作Mod/更新日志.txt)
@@ -68,7 +68,7 @@ py -3.13 -m venv .venv
 download/
   ADOFAI谱面工具箱.exe           Windows 程序（约 8.3 MB）
   ADOFAI谱面工具箱_源码.zip       完整源码包（含说明、许可、打包配置、UPX）
-多轨道制作Mod/                   多轨道制作 Mod 1.0 安装包与说明
+多轨道制作Mod/                   多轨道制作工具（Mod）1.0 安装包与说明
 README.md / LICENSE / .gitignore
 ```
 
