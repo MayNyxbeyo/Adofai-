@@ -23,7 +23,7 @@ UMM 设置界面（Ctrl+F10）里现在有内置教程：简介 / 开始 / 事�
 - 播放音效 PlaySound：复制到选区首砖并换算触发时刻，保留 hitsound / offset / playDuration / pitch / hitsoundVolume 等字段；支持 RepeatEvents。
 - 设置打拍音 SetHitsound：它是“从这一刻起，后面所有同类判定砖都用这个打拍音”的状态；按实际判定时刻 note.Time 对齐到对应的生成判定砖（不是选区首砖）；它是原生 solo 类型（EditorConstants.soloTypes），RepeatEvents 不会重复它，原事件照常换算；不在判定时刻会提示并对齐到之后最近的判定砖（超出路线末尾则对齐到最后一个判定砖）。
 - 发射粒子 EmitParticle / 粒子控制 SetParticle：保留 tag / count / targetMode / ease 等字段，触发时刻（与 SetParticle 的 duration）换算到选区首砖时间线；支持 RepeatEvents。
-- AddParticle 装饰：制作路线砖上的粒子发射器会随副轨复制到对应位置，并应用整体旋转/缩放/偏移（保留原粒子 tag）；relativeTo=Camera 的粒子保持相机坐标、不参与整体变换；目前仅支持 Tile / Global / Camera 定位，其它相对模式会按砖坐标近似为 Global 并提示；删除/重新生成随组清理。
+- AddParticle 装饰：制作路线砖上的粒子发射器会随副轨复制到对应位置，并应用整体旋转/缩放/偏移（保留原粒子 tag）；relativeTo=Camera 的粒子保持相机坐标、不参与整体变换；目前仅支持 Tile / Global / Camera 定位，其它相对模式会按砖坐标近似为 Global 并提示；autoPlay=true 会提示自动播放从选区首砖开始（要按原路线时刻发射请用 EmitParticle 或关闭自动播放）；删除/重新生成随组清理。
 - 仍不换算（会提示）：AnimateTrack、SetTrackAnimation、SetFloorIcon、ChangeTrack、SetHoldSound、路线上的 MoveDecorations / AddObject / SetObject、Flash / ShakeScreen / 滤镜等。
 - 宣传封面重做为极简版：只保留标题、一句核心总结、一行核心公式和页脚；提供 1920×1080 / 1280×720。
 - UMM 内置教程「事件换算 / 常见问题 / 关于」补充 RepeatEvents、音效、打拍音、粒子说明与 1.6 更新摘要。
