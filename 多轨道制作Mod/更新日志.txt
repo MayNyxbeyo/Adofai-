@@ -2,7 +2,7 @@ ADOFAI 多轨道制作 Mod · MayNyxbeyo
 版本更新日志
 
 整理日期  2026-12-18
-当前安装版本  1.5（2026-12-26 更新，基于 0.3.5 源码）
+当前安装版本  1.6（2026-12-26 更新，基于 0.3.5 源码）
 维护文件  更新日志.txt
 
 本文件汇总已有版本包、版本说明和本次开发记录。历史日期采用版本包中的文件日期及开发记录。
@@ -446,6 +446,34 @@ ADOFAI 多轨道制作 Mod · MayNyxbeyo
 - 兼容：0.5.8 的旧单事件字段自动迁移为 1 个 Linear 事件；手写整组事件开启时移除并提示；所有目标为 0 时提示不生成。
 - 验证：离线 test-scheme2（31 缓速、2 事件 OutCubic+InOutSine、星球逐事件数值对比、重叠提示、方案1、旧字段迁移、清理与还原）PASS；
   游戏内 Scheme2Smoke（6 槽位 + 31 项缓速下拉/同步、2 事件试玩）PASS；Scheme2RegenSmoke（花形大谱 dgd166，X=-48/33.45417 拍 Linear）PASS；run-checks 7 项 PASS。
+
+============================================================
+1.6  |  2026-12-26  |  路线 RepeatEvents + 播放音效 / 设置打拍音 / 发射粒子；封面重做极简版
+============================================================
+
+- DraftEventConversion.ExpandRouteRepeats：
+  * 制作路线砖上的 RepeatEvents（按砖 Floor / 按拍 Beat）按游戏原生语义展开副本：模板与 RepeatEvents 同砖、eventTag 与 tag 匹配；
+    Floor 用 floorCount/gapLength/executeOnCurrentFloor，Beat 用 repetitions/interval；语义已对照 Assembly-CSharp 的 ApplyEventsToFloors IL 核对。
+  * 可重复模板：MoveTrack / RecolorTrack / MoveCamera / PlaySound / SetHitsound / EmitParticle / SetParticle；副本再逐个用原换算路径
+    （时间基准、整体旋转缩放、单轴 null、目标范围、几何跟随等全部沿用）。
+  * 未匹配模板（模板不在同砖 / 不支持的类型）给出明确提示；展开数量写进生成状态；
+  * 展开后的副本与原始动作都带组前缀 eventTag，删除/重新生成按既有 _gen_ 清理逻辑还原。
+- 新增路线事件换算：
+  * PlaySound：复制到选区首砖 + angleOffset 秒→拍换算；保留 hitsound/offset/playDuration/pitch/hitsoundVolume；支持 RepeatEvents。
+  * SetHitsound：按触发时刻映射到对应的生成判定砖（carrierPairs.RequestedTime → note.Floor），保留 gameSound/hitsound/hitsoundVolume；
+    不写 angleOffset/duration（该事件没有这两个字段）；Beat 重复副本按各自 triggerTime 对齐不同判定砖；非判定时刻提示并顺延最近判定砖。
+  * EmitParticle / SetParticle：复制到选区首砖，angleOffset（与 SetParticle duration）秒→拍换算；保留 tag/count/targetMode/ease/eventTag；
+    支持 RepeatEvents。
+  * AddParticle 装饰：ConvertRouteParticleDecorations 把制作路线砖上的 AddParticle 复制到选区首砖，按制作路线坐标 + options 旋转/缩放/偏移
+    转成 relativeTo=Global 的 position，rotation += Rotation、scale *= Scale；保留原 tag；eventTag=dgdN_gen_route_particle_N（可清理/还原）。
+  * Generator 生成事件收尾：angleOffset / duration 改为按需转换，允许 PlaySound / SetHitsound / EmitParticle 这类无 duration 的原生事件通过。
+- 明确不支持（仍提示）：AnimateTrack、SetFloorIcon、ChangeTrack、SetHoldSound、路线上的 MoveDecorations/AddObject/SetObject、Flash/ShakeScreen/滤镜等；
+  SetTrackAnimation 未处理。Twirl/SetSpeed 等玩法事件不换算。
+- 测试：test-draft-events 新增 1f（Floor/Beat MoveTrack 重复、executeOnCurrentFloor 双分支、PlaySound 重复与 angleOffset、
+  SetHitsound 判定砖映射与 Beat 重复、EmitParticle/SetParticle/AddParticle 整体变换、未匹配 RepeatEvents 提示、全部可逆）；run-checks 8 项 PASS。
+- 教程/文档：UMM 事件换算新增「重复事件 RepeatEvents」「播放音效 / 设置打拍音 / 粒子」两节；简介/常见问题/关于与使用说明、README 同步 1.6。
+- 宣传封面重做（极简）：去掉流程卡片、标签排与多余说明，只留标题 + 「副轨上的事件，直接变成移动装饰。」+ 一行核心公式 + 一句收束语 + 页脚；
+  1920×1080 与 1280×720；仓库 README 引用更新。
 
 ============================================================
 1.5  |  2026-12-26  |  界面精简：移除整组移动装饰动画与赞赏模块；去掉多余方案说明；宣传封面

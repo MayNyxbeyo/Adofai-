@@ -1,16 +1,32 @@
 多轨道制作工具
 
-这是用于 ADOFAI 关卡编辑器的实验性 Mod，安装包面向 UnityModManager 0.32.5。Mod 在编辑器中提供独立制作页，并把制作结果转换成地板、星球和移动装饰事件。它最核心的能力：把制作路线（副轨）上的 MoveTrack / PositionTrack / ColorTrack / RecolorTrack / MoveCamera 等原生事件，自动换算成作用在副轨地板装饰上的 MoveDecorations / SetObject 事件——像做普通谱一样铺副轨、放事件，就能驱动最终的多轨演出。
+这是用于 ADOFAI 关卡编辑器的实验性 Mod，安装包面向 UnityModManager 0.32.5。Mod 在编辑器中提供独立制作页，并把制作结果转换成地板、星球和移动装饰事件。它最核心的能力：把制作路线（副轨）上的 MoveTrack / PositionTrack / ColorTrack / RecolorTrack / MoveCamera 等原生事件，自动换算成作用在副轨地板装饰上的 MoveDecorations / SetObject 事件；路线上的 RepeatEvents 重复、PlaySound 播放音效、SetHitsound 设置打拍音、EmitParticle 发射粒子 / SetParticle 粒子控制也会跟着副轨走——像做普通谱一样铺副轨、放事件，就能驱动最终的多轨演出。
 
 安装
 
 1. 在 UnityModManager 中选择 A Dance of Fire and Ice。
-2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_1.5.zip 拖入管理器安装。
+2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_1.6.zip 拖入管理器安装。
 3. 启动游戏，打开关卡编辑器，点击左侧标签栏最下方的齿轮，显示内嵌制作面板。
 
 UMM 设置界面（Ctrl+F10）里现在有内置教程：简介 / 开始 / 事件换算 / 常见问题 / 关于，也可以切换制作面板的显示状态。压缩包内包含本 Mod 的 DLL 和 Info.json。
 
 齿轮页使用左侧原生属性栏。切换游戏属性页时，齿轮页会收起。再次点击齿轮可返回。制作时删砖或清空选区后，已打开的制作页继续显示。
+
+1.6 更新（路线 RepeatEvents + 播放音效 / 设置打拍音 / 发射粒子；封面重做）
+
+- 路线 RepeatEvents（按砖 Floor / 按拍 Beat）：模板事件与 RepeatEvents 在同一砖、eventTag 与 tag 匹配时，会在副轨展开成对应的副本并逐个换算：
+  * 按砖：origin + i×gapLength 目标砖，重复 floorCount 次；executeOnCurrentFloor=true 副本挂目标砖；false 副本留原砖、angleOffset 加两砖拍差；
+  * 按拍：在原砖额外重复 repetitions 次，每次间隔 interval 拍（副本 angleOffset += interval×180°×i）；
+  * 可重复的模板：MoveTrack / RecolorTrack / MoveCamera / PlaySound / SetHitsound / EmitParticle / SetParticle；
+  * 未匹配模板或模板不在同一砖会明确提示；重复副本展开后可正常删除/重新生成还原。
+- 播放音效 PlaySound：复制到选区首砖并换算触发时刻，保留 hitsound / offset / playDuration / pitch / hitsoundVolume 等字段；支持 RepeatEvents。
+- 设置打拍音 SetHitsound：它是“从这一刻起，后面所有同类判定砖都用这个打拍音”的状态；按触发时刻对齐到对应的生成判定砖（不是选区首砖），支持 Beat 重复后各副本对齐到各自时刻的判定砖；不在判定时刻会提示并对齐到最近判定砖。
+- 发射粒子 EmitParticle / 粒子控制 SetParticle：保留 tag / count / targetMode / ease 等字段，触发时刻（与 SetParticle 的 duration）换算到选区首砖时间线；支持 RepeatEvents。
+- AddParticle 装饰：制作路线砖上的粒子发射器会随副轨复制到对应位置，并应用整体旋转/缩放/偏移（保留原粒子 tag）；删除/重新生成随组清理。
+- 仍不换算（会提示）：AnimateTrack、SetFloorIcon、ChangeTrack、SetHoldSound、路线上的 MoveDecorations / AddObject / SetObject、Flash / ShakeScreen / 滤镜等；SetTrackAnimation 未处理。
+- 宣传封面重做为极简版：只保留标题、一句核心总结、一行核心公式和页脚；新增 1920×1080 / 1280×720。
+- UMM 内置教程「事件换算 / 常见问题 / 关于」补充 RepeatEvents、音效、打拍音、粒子说明与 1.6 更新摘要。
+- 离线回归新增 test-draft-events 1f：Floor/Beat 重复的 MoveTrack、executeOnCurrentFloor 两种分支、PlaySound+Beat、SetHitsound 对齐判定砖（含重复副本）、EmitParticle / SetParticle / AddParticle 整体变换、未匹配重复提示、可逆性。
 
 1.5 更新（界面精简：移除整组移动装饰动画与赞赏模块；去掉多余方案说明）
 
