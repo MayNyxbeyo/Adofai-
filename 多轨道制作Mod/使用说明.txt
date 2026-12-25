@@ -5,12 +5,23 @@
 安装
 
 1. 在 UnityModManager 中选择 A Dance of Fire and Ice。
-2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_1.1.zip 拖入管理器安装。
+2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_1.2.zip 拖入管理器安装。
 3. 启动游戏，打开关卡编辑器，点击左侧标签栏最下方的齿轮，显示内嵌制作面板。
 
 UMM 设置界面中也可以切换制作面板的显示状态。压缩包内包含本 Mod 的 DLL 和 Info.json。
 
 齿轮页使用左侧原生属性栏。切换游戏属性页时，齿轮页会收起。再次点击齿轮可返回。制作时删砖或清空选区后，已打开的制作页继续显示。
+
+1.2 更新（修复：副轨「设置轨道颜色」与透明度要等星球到达才显示）
+
+- 制作路线（副轨）上的「设置轨道颜色」（ColorTrack）现在会把制作页里看到的颜色状态烘进对应副轨地板的初始外观
+  （颜色含 alpha、次要颜色、颜色类型、轨道风格），不再等到星球到达该砖时才发 SetObject 变色。
+- 修正 justThisTile 覆盖：justThisTile=true 只改本砖，不打断之前的持久颜色状态；
+  之前会把一个持久状态在下一块 justThisTile 事件处截断，导致中间一批砖没有颜色。
+- 静态「位置轨道」（PositionTrack）的透明度同样烘进副轨地板初始透明度；开场动画仍从 0 开始淡入，
+  但每块地板淡入到各自的初始目标透明度（如 30% / 100%），不再等星球到达才变透明。
+- 动画版 PositionTrack（带 duration / angleOffset）与 RecolorTrack 仍按星球到达时刻触发，行为不变。
+- 测试：test-draft-events 新增颜色/静态透明度持久状态、justThisTile 覆盖、动画开场逐砖目标、可移除还原断言；run-checks 8 项 PASS。
 
 1.1 更新（暂时只保留方案2）
 
