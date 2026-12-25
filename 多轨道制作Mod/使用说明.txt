@@ -17,16 +17,17 @@ UMM 设置界面（Ctrl+F10）里现在有内置教程：简介 / 开始 / 事�
 - 路线 RepeatEvents（按砖 Floor / 按拍 Beat）：模板事件与 RepeatEvents 在同一砖、eventTag 与 tag 匹配时，会在副轨展开成对应的副本并逐个换算：
   * 按砖：origin + i×gapLength 目标砖，重复 floorCount 次；executeOnCurrentFloor=true 副本挂目标砖；false 副本留原砖、angleOffset 加两砖拍差；
   * 按拍：在原砖额外重复 repetitions 次，每次间隔 interval 拍（副本 angleOffset += interval×180°×i）；
-  * 可重复的模板：MoveTrack / RecolorTrack / MoveCamera / PlaySound / SetHitsound / EmitParticle / SetParticle；
-  * 未匹配模板或模板不在同一砖会明确提示；重复副本展开后可正常删除/重新生成还原。
+  * 与游戏一致：模板 eventTag 从左到右取第一个命中的 tag；同砖同 tag 有多个 RepeatEvents 时后写的生效（覆盖先写的）；conditional（SetConditionalEvents）按整串 eventTag 精确引用才抑制重复。
+  * 可重复的模板：MoveTrack / RecolorTrack / MoveCamera / PlaySound / EmitParticle / SetParticle；SetHitsound 是原生 solo 类型，RepeatEvents 不重复它（原事件照常换算并对齐判定砖）；
+  * 未匹配模板/模板不在同一砖/模板全是未支持类型会明确提示；所有目标都被路线末尾裁掉（clip）时只保留原事件并提示，不会误报无模板；重复副本展开后可正常删除/重新生成还原。
 - 播放音效 PlaySound：复制到选区首砖并换算触发时刻，保留 hitsound / offset / playDuration / pitch / hitsoundVolume 等字段；支持 RepeatEvents。
-- 设置打拍音 SetHitsound：它是“从这一刻起，后面所有同类判定砖都用这个打拍音”的状态；按触发时刻对齐到对应的生成判定砖（不是选区首砖），支持 Beat 重复后各副本对齐到各自时刻的判定砖；不在判定时刻会提示并对齐到最近判定砖。
+- 设置打拍音 SetHitsound：它是“从这一刻起，后面所有同类判定砖都用这个打拍音”的状态；按实际判定时刻 note.Time 对齐到对应的生成判定砖（不是选区首砖）；它是原生 solo 类型（EditorConstants.soloTypes），RepeatEvents 不会重复它，原事件照常换算；不在判定时刻会提示并对齐到之后最近的判定砖（超出路线末尾则对齐到最后一个判定砖）。
 - 发射粒子 EmitParticle / 粒子控制 SetParticle：保留 tag / count / targetMode / ease 等字段，触发时刻（与 SetParticle 的 duration）换算到选区首砖时间线；支持 RepeatEvents。
-- AddParticle 装饰：制作路线砖上的粒子发射器会随副轨复制到对应位置，并应用整体旋转/缩放/偏移（保留原粒子 tag）；删除/重新生成随组清理。
-- 仍不换算（会提示）：AnimateTrack、SetFloorIcon、ChangeTrack、SetHoldSound、路线上的 MoveDecorations / AddObject / SetObject、Flash / ShakeScreen / 滤镜等；SetTrackAnimation 未处理。
-- 宣传封面重做为极简版：只保留标题、一句核心总结、一行核心公式和页脚；新增 1920×1080 / 1280×720。
+- AddParticle 装饰：制作路线砖上的粒子发射器会随副轨复制到对应位置，并应用整体旋转/缩放/偏移（保留原粒子 tag）；relativeTo=Camera 的粒子保持相机坐标、不参与整体变换；删除/重新生成随组清理。
+- 仍不换算（会提示）：AnimateTrack、SetTrackAnimation、SetFloorIcon、ChangeTrack、SetHoldSound、路线上的 MoveDecorations / AddObject / SetObject、Flash / ShakeScreen / 滤镜等。
+- 宣传封面重做为极简版：只保留标题、一句核心总结、一行核心公式和页脚；提供 1920×1080 / 1280×720。
 - UMM 内置教程「事件换算 / 常见问题 / 关于」补充 RepeatEvents、音效、打拍音、粒子说明与 1.6 更新摘要。
-- 离线回归新增 test-draft-events 1f：Floor/Beat 重复的 MoveTrack、executeOnCurrentFloor 两种分支、PlaySound+Beat、SetHitsound 对齐判定砖（含重复副本）、EmitParticle / SetParticle / AddParticle 整体变换、未匹配重复提示、可逆性。
+- 离线回归新增 test-draft-events 1f：Floor/Beat 重复的 MoveTrack、executeOnCurrentFloor 两种分支、PlaySound+Beat、SetHitsound 对齐判定砖（solo 不重复；angleOffset=1° 精确落点）、EmitParticle / SetParticle / AddParticle 整体变换、未匹配重复提示、可逆性。
 
 1.5 更新（界面精简：移除整组移动装饰动画与赞赏模块；去掉多余方案说明）
 

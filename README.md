@@ -51,8 +51,8 @@
 | ColorTrack（设置轨道颜色） | 烘进副轨地板初始颜色 / 风格（星球没到也显示） |
 | RecolorTrack（改变轨道颜色） | SetObject：颜色 / 次要色 / 颜色类型 / 风格 / 时长 / 缓速 |
 | MoveCamera（移动镜头） | 生成后时间线上的 MoveCamera |
-| RepeatEvents（重复事件） | 按砖 / 按拍展开为对应次数的副轨事件（模板同砖、eventTag 匹配） |
-| PlaySound / SetHitsound / EmitParticle / SetParticle | 音效时间换算；打拍音对齐到生成判定砖；粒子保留 tag，AddParticle 随路线定位 |
+| RepeatEvents（重复事件） | 按砖 / 按拍展开为对应次数的副轨事件（模板同砖、eventTag 首个命中；SetHitsound 为原生不重复的 solo 类型） |
+| PlaySound / SetHitsound / EmitParticle / SetParticle | 音效时间换算；打拍音对齐到生成判定砖；粒子保留 tag，AddParticle 随路线定位（Camera 相对不参与整体变换） |
 
 也就是说：**不用手写成百上千条装饰事件——像做普通谱一样在副轨上铺路、放你熟悉的事件，Mod 会按音乐时刻、时长、缓速、整体旋转/缩放/偏移，把它们换算到副轨上。** 副轨事件不是摆设，而是能真正驱动成品演出的核心；这是本 Mod 与其它「只生成地板」工具最不一样的地方。
 
@@ -99,7 +99,7 @@ py -3.13 -m venv .venv
 download/
   ADOFAI谱面工具箱.exe           Windows 程序（约 8.3 MB）
   ADOFAI谱面工具箱_源码.zip       完整源码包（含说明、许可、打包配置、UPX）
-多轨道制作Mod/                   多轨道制作工具（Mod）1.3 安装包与说明
+多轨道制作Mod/                   多轨道制作工具（Mod）1.6 安装包与说明
 README.md / LICENSE / .gitignore
 ```
 

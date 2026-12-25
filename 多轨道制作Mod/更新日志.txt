@@ -1,7 +1,7 @@
 ADOFAI 多轨道制作 Mod · MayNyxbeyo
 版本更新日志
 
-整理日期  2026-12-18
+初版整理日期  2026-12-18 · 最后更新  2026-12-26
 当前安装版本  1.6（2026-12-26 更新，基于 0.3.5 源码）
 维护文件  更新日志.txt
 
@@ -454,23 +454,26 @@ ADOFAI 多轨道制作 Mod · MayNyxbeyo
 - DraftEventConversion.ExpandRouteRepeats：
   * 制作路线砖上的 RepeatEvents（按砖 Floor / 按拍 Beat）按游戏原生语义展开副本：模板与 RepeatEvents 同砖、eventTag 与 tag 匹配；
     Floor 用 floorCount/gapLength/executeOnCurrentFloor，Beat 用 repetitions/interval；语义已对照 Assembly-CSharp 的 ApplyEventsToFloors IL 核对。
-  * 可重复模板：MoveTrack / RecolorTrack / MoveCamera / PlaySound / SetHitsound / EmitParticle / SetParticle；副本再逐个用原换算路径
+  * 可重复模板：MoveTrack / RecolorTrack / MoveCamera / PlaySound / EmitParticle / SetParticle；副本再逐个用原换算路径
     （时间基准、整体旋转缩放、单轴 null、目标范围、几何跟随等全部沿用）。
+  * 与游戏 ApplyEventsToFloors 对齐：同砖同 tag 多个 RepeatEvents 后写覆盖先写；模板 eventTag 从左到右取第一个命中的 tag（只展开一个 repeat）；
+    SetConditionalEvents 用整串 eventTag 精确相等判断是否抑制重复；SetHitsound 属 soloTypes 不被重复；Floor gapLength=0 在原砖重复。
   * 未匹配模板（模板不在同砖 / 不支持的类型）给出明确提示；展开数量写进生成状态；
   * 展开后的副本与原始动作都带组前缀 eventTag，删除/重新生成按既有 _gen_ 清理逻辑还原。
 - 新增路线事件换算：
   * PlaySound：复制到选区首砖 + angleOffset 秒→拍换算；保留 hitsound/offset/playDuration/pitch/hitsoundVolume；支持 RepeatEvents。
-  * SetHitsound：按触发时刻映射到对应的生成判定砖（carrierPairs.RequestedTime → note.Floor），保留 gameSound/hitsound/hitsoundVolume；
-    不写 angleOffset/duration（该事件没有这两个字段）；Beat 重复副本按各自 triggerTime 对齐不同判定砖；非判定时刻提示并顺延最近判定砖。
+  * SetHitsound：按实际判定时刻 carrierPairs.Time → note.Floor 映射（不再用 RequestedTime，修复 angleOffset 恰好等于 note.Time 时被误跳到下一判定砖），保留 gameSound/hitsound/hitsoundVolume；
+    不写 angleOffset/duration（该事件没有这两个字段）；它是原生 solo 类型，RepeatEvents 不重复它；非判定时刻提示并顺延到之后最近的判定砖（末尾则最后一个）。
   * EmitParticle / SetParticle：复制到选区首砖，angleOffset（与 SetParticle duration）秒→拍换算；保留 tag/count/targetMode/ease/eventTag；
     支持 RepeatEvents。
   * AddParticle 装饰：ConvertRouteParticleDecorations 把制作路线砖上的 AddParticle 复制到选区首砖，按制作路线坐标 + options 旋转/缩放/偏移
     转成 relativeTo=Global 的 position，rotation += Rotation、scale *= Scale；保留原 tag；eventTag=dgdN_gen_route_particle_N（可清理/还原）。
   * Generator 生成事件收尾：angleOffset / duration 改为按需转换，允许 PlaySound / SetHitsound / EmitParticle 这类无 duration 的原生事件通过。
-- 明确不支持（仍提示）：AnimateTrack、SetFloorIcon、ChangeTrack、SetHoldSound、路线上的 MoveDecorations/AddObject/SetObject、Flash/ShakeScreen/滤镜等；
-  SetTrackAnimation 未处理。Twirl/SetSpeed 等玩法事件不换算。
+- 明确不支持（仍提示）：AnimateTrack、SetTrackAnimation、SetFloorIcon、ChangeTrack、SetHoldSound、路线上的 MoveDecorations/AddObject/SetObject、Flash/ShakeScreen/滤镜等；
+  SetTrackAnimation 不换算并提示（不需要考虑）。Twirl/SetSpeed 等玩法事件不换算。
 - 测试：test-draft-events 新增 1f（Floor/Beat MoveTrack 重复、executeOnCurrentFloor 双分支、PlaySound 重复与 angleOffset、
-  SetHitsound 判定砖映射与 Beat 重复、EmitParticle/SetParticle/AddParticle 整体变换、未匹配 RepeatEvents 提示、全部可逆）；run-checks 8 项 PASS。
+  SetHitsound 判定砖映射（含 angleOffset=1° 精确落在 note.Time、solo 不重复）、EmitParticle/SetParticle/AddParticle 整体变换、
+  多 RepeatEvents 取首个命中/后写覆盖、conditional 整串比较、全 clip 不误报、gapLength=0、未匹配 RepeatEvents 提示、全部可逆）；run-checks 8 项离线测试 PASS。
 - 教程/文档：UMM 事件换算新增「重复事件 RepeatEvents」「播放音效 / 设置打拍音 / 粒子」两节；简介/常见问题/关于与使用说明、README 同步 1.6。
 - 宣传封面重做（极简）：去掉流程卡片、标签排与多余说明，只留标题 + 「副轨上的事件，直接变成移动装饰。」+ 一行核心公式 + 一句收束语 + 页脚；
   1920×1080 与 1280×720；仓库 README 引用更新。
