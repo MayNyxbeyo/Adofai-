@@ -5,12 +5,28 @@
 安装
 
 1. 在 UnityModManager 中选择 A Dance of Fire and Ice。
-2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_1.2.zip 拖入管理器安装。
+2. 进入 Mods 页面，将 MayNyxbeyo.MultiTrack_1.3.zip 拖入管理器安装。
 3. 启动游戏，打开关卡编辑器，点击左侧标签栏最下方的齿轮，显示内嵌制作面板。
 
 UMM 设置界面中也可以切换制作面板的显示状态。压缩包内包含本 Mod 的 DLL 和 Info.json。
 
 齿轮页使用左侧原生属性栏。切换游戏属性页时，齿轮页会收起。再次点击齿轮可返回。制作时删砖或清空选区后，已打开的制作页继续显示。
+
+1.3 更新（路线事件全面排查：End 锚点、静态旋转、整体变换与单轴 null）
+
+- 修复 startTile / endTile 的 "End" 锚点：与游戏一致应为「最后一砖」（count-1）并把结果夹到 0..count-1；
+  之前用 count 当锚点，负偏移的 End 会偏一砖（方案2 主轨转换与副轨路线转换都修了）。
+- 修复副轨地板初始旋转漏掉静态位置轨道的旋转：副轨地板 rotation 现在 = 270 - entryAngle + frame.VisualRotation + 整体旋转，
+  与方案2 主轨地板/制作页对齐（之前只烘进了主轨地板，副轨路线没带上）。
+- 修复设置整体旋转 / 缩放 / 偏移后，路线事件（MoveTrack / 动画版 PositionTrack）的坐标没有跟着变换：
+  * positionOffset、pivotOffset 按「先旋转 options.Rotation、再乘 options.Scale」换算到世界坐标；
+  * scale 乘以 options.Scale；
+  * 整段移动的星球与起点宝石跟随也用换算后的位移（含 1.2 的 gem 跟随）。
+- 修复 positionOffset / scale 单轴为 null（只改一个轴）被当成 0 / 100 覆盖：
+  主轴为 null 表示不改变该轴；变换后只有非空轴贡献出的输出轴才是已知值，其余仍保留 null；
+  链式 MoveTrack 里星球/宝石会把未知轴保持原值（不再出现 X 被下一次 Y-only 移动重置成 0）。
+- 以上全部加入离线回归：End 锚点（路线 + 主轨镜像）、副轨静态旋转、整体旋转 90°+缩放 ×2 的 MoveTrack/PositionTrack/星球/宝石、
+  单轴 null 链式累计与 scale 单轴；run-checks 8 项 PASS。
 
 1.2 更新（修复：副轨「设置轨道颜色」与透明度要等星球到达才显示）
 

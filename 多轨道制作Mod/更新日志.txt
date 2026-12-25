@@ -2,7 +2,7 @@ ADOFAI 多轨道制作 Mod · MayNyxbeyo
 版本更新日志
 
 整理日期  2026-12-18
-当前安装版本  1.2（2026-12-25 更新，基于 0.3.5 源码）
+当前安装版本  1.3（2026-12-25 更新，基于 0.3.5 源码）
 维护文件  更新日志.txt
 
 本文件汇总已有版本包、版本说明和本次开发记录。历史日期采用版本包中的文件日期及开发记录。
@@ -448,6 +448,32 @@ ADOFAI 多轨道制作 Mod · MayNyxbeyo
 - 兼容：0.5.8 的旧单事件字段自动迁移为 1 个 Linear 事件；手写整组事件开启时移除并提示；所有目标为 0 时提示不生成。
 - 验证：离线 test-scheme2（31 缓速、2 事件 OutCubic+InOutSine、星球逐事件数值对比、重叠提示、方案1、旧字段迁移、清理与还原）PASS；
   游戏内 Scheme2Smoke（6 槽位 + 31 项缓速下拉/同步、2 事件试玩）PASS；Scheme2RegenSmoke（花形大谱 dgd166，X=-48/33.45417 拍 Linear）PASS；run-checks 7 项 PASS。
+
+============================================================
+1.3  |  2026-12-25  |  路线事件全面排查：End 锚点 / 副轨静态旋转 / 整体旋转缩放变换 / 单轴 null
+============================================================
+
+- startTile / endTile 的 "End" 锚点：核对 adofai-js resolveTileReference：End = totalTiles - 1 + offset，并夹到 0..totalTiles-1。
+  原来 DraftEventConversion 与 MainTrackScheme2 两处 ResolveTile 都用 anchor=count（不是 count-1），且不夹取；
+  startTile [-1,"End"] 会指向最后一砖而不是倒数第二砖，负偏移 End 的事件范围会偏。两处都改为 count-1 + clamp。
+- 副轨地板初始旋转：Generator 创建副轨地板时 rotation 之前只用 270 - entryAngle + options.Rotation，漏了 Capture 的 frame.VisualRotation；
+  方案2 主轨地板用的是 270 - entry + visualRotation。现在副轨也加 frame.VisualRotation（静态 PositionTrack 的旋转在编辑器里已烘进该值）。
+- 整体变换（options.OffsetX/Y、Rotation、Scale）下的路线事件：
+  * MoveTrack 的 positionOffset / pivotOffset：按 options.Rotation 旋转、乘 options.Scale；
+  * MoveTrack 的 scale：乘 options.Scale（副轨地板基础尺寸也乘了 options.Scale）；
+  * 动画版 PositionTrack 的 positionOffset / scale 同样变换；rotationOffset 不变；
+  * 整段移动的 RouteGeometryMove（星球跟随）、AddGemFollow（起点宝石跟随）用变换后的世界位移。
+  （之前全部直接抄草稿坐标：一旦用户设了整体旋转或缩放，路线移动方向/距离就会错。）
+- 单轴 null 语义：
+  * MoveTrack / 动画 PositionTrack 的 positionOffset `[x,null]` / `[null,y]` 与 scale 单轴 null 表示“不改变该轴”；
+    之前的变换把 null 当成 0 / 100，会覆盖另一轴之前的状态。现在 TransformOffset 按旋转/缩放做符号化输出：
+    只有非空源轴贡献的输出轴才是数值，其余输出轴保留 null；ScaleVector 同样保留 null 轴并只缩放非空轴。
+  * RouteGeometryMove 增加 HasX/HasY；AddGemFollow 的 positionOffset 保留 null 轴；
+    ApplyPlanetFollow 的 offsetAt 对未知轴沿用当前值（targetX=px / targetY=py），链式 X-only + Y-only 不会把 X 重置为 0。
+- 新增回归：test-draft-events 1d（End 路线+主轨镜像、VisualRotation 副轨旋转、Rotation=90 + Scale=2 + Offset 下的 MoveTrack/动画 PositionTrack/星球/宝石）
+  与 1e（单轴 null 的链式 MoveTrack、scale、宝石、星球累计）；run-checks 8 项 PASS。
+- 仍然保留并提示的限制（未变）：RecolorTrack 的脉冲/发光/贴图参数不可表达；MoveTrack/PositionTrack 的旋转/缩放不带动星球/宝石；
+  部分路线砖 MoveTrack/动画 PositionTrack 位移不带动星球/宝石；MoveTrack pivotOffset/maxVfxOnly 语义不保证；Beat RepeatEvents 未转换等。
 
 ============================================================
 1.2  |  2026-12-25  |  修复副轨「设置轨道颜色」/ 静态透明度要等星球到达才显示
